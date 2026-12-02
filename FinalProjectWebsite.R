@@ -30,20 +30,42 @@ ui = fluidPage (
   
   sidebarLayout(
     sidebarPanel(
-      selectInput("selectnumeric", label = h3 ("Select a numeric variable"),
+      selectInput("selectnumeric", label = h3("Select a numeric variable:"),
                   choices = list("Milliseconds Played" = 1, "Hour" = 2, "Date" = 3), 
                   selected = 1  
       ),
       
-      selectInput("selectcategorical", label = h3("Select a categorical variable"),
+      ("Select a numeric variable from above"),
+      hr(),
+      
+      selectInput("selectcategorical", label = h3("Select a categorical variable:"),
                   choices = list("None" = 1, "Genre" = 2, "Platform" = 3, "Reason Start" = 4, "Reason End" = 5),
                   selected = 1
-      )
+      ),
+      
+      ("Optionally, select a categorical variable from above"),
+      hr(),
+      
+      sliderInput("slider", label = h3("Number of bins:"), min = 0, 
+                  max = 50, value = 25),
+      
+      conditionalPanel(condition = "input.selectcategorical == 1", 
+                       selectInput("selectcolor", label = h3("Select a color:"),
+                                   choices = list("Salmon" = "salmon", "Orchid" = "orchid", "Turquoise" = "turquoise", "Sandy" = "sandybrown", "Sage" = "darkseagreen"),
+                                   selected = "Salmon")),
+      
+      checkboxInput("checkmean", label = "Display Mean", value = FALSE),
+      
+      checkboxInput("checksd", label = "Display Standard Deviation", value = FALSE)
+
       
       
     ),
     mainPanel(
-      
+      plotOutput("distPlot"),
+      hr(),
+      fluidRow(textOutput("mean")),
+      fluidRow(textOutput("sd"))
     )
   )
   
@@ -54,7 +76,32 @@ ui = fluidPage (
 
 
 server = function(input, output) {
-  
+  options(scipen = 999)
+
+  output$distPlot = renderPlot({
+    if (input$selectnumeric == 1) {
+      if (input$selectcategorical == 1) {
+        print(ggplot(spotify_clean) + geom_histogram(aes(x = ms_played), bins = input$slider, fill = input$selectcolor) + labs(x = "Milliseconds Played", y = "Frequency", title = "How long each song was played in milliseconds"))
+      }
+      if (input$selectcategorical == 2) {
+        print(ggplot(spotify_clean) + geom_histogram(aes(x = ms_played, fill = genre), alpha = 0.5, bins = input$slider) + labs(x = "Milliseconds Played", y = "Frequency", title = "Milliseconds played sorted by genre"))
+      }
+      if (input$selectcategorical == 3) {
+        print(ggplot(spotify_clean) + geom_histogram(aes(x = ms_played, fill = platform), alpha = 0.5, bins = input$slider) + labs(x = "Milliseconds Played", y = "Frequency", title = "Milliseconds played sorted by platform"))
+      }
+      if (input$selectcategorical == 4) {
+        print(ggplot(spotify_clean) + geom_histogram(aes(x = ms_played, fill = reason_start), alpha = 0.5, bins = input$slider) + labs(x = "Milliseconds Played", y = "Frequency", title = "Milliseconds played sorted by reason for song starting"))
+      }
+    }
+    
+    if (input$selectnumeric == 2 && input$selectcategorical == 1) {
+      print(ggplot(spotify_clean) + geom_histogram(aes(x = hour(time)), bins = input$slider, fill = input$selectcolor) + labs(x = "Hour Played", y = "Frequency", title = "What hour each song was played"))
+    }
+    
+    if (input$selectnumeric == 3 && input$selectcategorical == 1) {
+      print(ggplot(spotify_clean) + geom_histogram(aes(x = date), bins = input$slider, fill = input$selectcolor) + labs(x = "Date Played", y = "Frequency", title = "What date each song was played"))
+    }
+  })
 }
 
 
