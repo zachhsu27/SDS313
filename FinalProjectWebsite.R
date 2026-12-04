@@ -6,6 +6,7 @@ library(tidyverse)
 library(shiny)
 library(bslib)
 library(hms)
+library(rsconnect)
 
 spotify = read_csv("spotify_streaming_history_combined.csv")
 
@@ -158,114 +159,240 @@ server = function(input, output) {
     }
   })
   
-  output$mean = renderText ({
-    if(input$checkmean == TRUE) {
-      if (input$selectnumeric == 1) {
-        if (input$selectcategorical == 1) {
-          paste("The mean is:", round(mean(spotify_clean$ms_played), 2), "milliseconds")
-        }
-        else if (input$selectcategorical == 2) {
-          if(input$genre_select == 1) {
-            paste("The mean for country songs is:", round(mean(filter(spotify_clean, genre == "country")$ms_played, na.rm = TRUE), 2), "milliseconds")
-          }
-          else if(input$genre_select == 2) {
-            paste("The mean for electronic songs is:", round(mean(filter(spotify_clean, genre == "electronic")$ms_played, na.rm = TRUE), 2), "milliseconds")
-          }
-          else if(input$genre_select == 3) {
-            paste("The mean for hip-hop songs is:", round(mean(filter(spotify_clean, genre == "hip-hop")$ms_played, na.rm = TRUE), 2), "milliseconds")
-          }
-          else if(input$genre_select == 4) {
-            paste("The mean for indie/alternative songs is:", round(mean(filter(spotify_clean, genre == "indie/alt")$ms_played, na.rm = TRUE), 2), "milliseconds")
-          }
-          else if(input$genre_select == 5) {
-            paste("The mean for k-pop songs is:", round(mean(filter(spotify_clean, genre == "k-pop")$ms_played, na.rm = TRUE), 2), "milliseconds")
-          }
-          else if(input$genre_select == 6) {
-            paste("The mean for latin songs is:", round(mean(filter(spotify_clean, genre == "latin")$ms_played, na.rm = TRUE), 2), "milliseconds")
-          }
-          else if(input$genre_select == 7) {
-            paste("The mean for jazz songs is:", round(mean(filter(spotify_clean, genre == "oldies/jazz")$ms_played, na.rm = TRUE), 2), "milliseconds")
-          }
-          else if(input$genre_select == 8) {
-            paste("The mean for pop songs is:", round(mean(filter(spotify_clean, genre == "pop")$ms_played, na.rm = TRUE), 2), "milliseconds")
-          }
-          else if(input$genre_select == 9) {
-            paste("The mean for R&B songs is:", round(mean(filter(spotify_clean, genre == "r&b")$ms_played, na.rm = TRUE), 2), "milliseconds")
-          }
-          else if(input$genre_select == 10) {
-            paste("The mean for rock songs is:", round(mean(filter(spotify_clean, genre == "rock")$ms_played, na.rm = TRUE), 2), "milliseconds")
-          }
-          else if(input$genre_select == 11) {
-            paste("The mean for other songs is:", round(mean(filter(spotify_clean, genre == "other")$ms_played, na.rm = TRUE), 2), "milliseconds")
-          }
-        }
-        
-        else if (input$selectcategorical == 3) {
-          if(input$platform_select == 1) {
-            paste("The mean for songs listened on android is:", round(mean(filter(spotify_clean, platform == "android")$ms_played, na.rm = TRUE), 2), "milliseconds")
-          }
-          else if(input$platform_select == 2) {
-            paste("The mean for songs listened on desktop is:", round(mean(filter(spotify_clean, platform == "desktop")$ms_played, na.rm = TRUE), 2), "milliseconds")
-          }
-          else if(input$platform_select == 3) {
-            paste("The mean for songs listened on iOS is:", round(mean(filter(spotify_clean, platform == "ios")$ms_played, na.rm = TRUE), 2), "milliseconds")
-          }
-          else if(input$platform_select == 4) {
-            paste("The mean for songs listened on television is:", round(mean(filter(spotify_clean, platform == "tv")$ms_played, na.rm = TRUE), 2), "milliseconds")
-          }
-          else if(input$platform_select == 5) {
-            paste("The mean for songs listened on website is:", round(mean(filter(spotify_clean, platform == "web")$ms_played, na.rm = TRUE), 2), "milliseconds")
-          }
-          else if(input$platform_select == 6) {
-            paste("The mean for songs listened on other is:", round(mean(filter(spotify_clean, platform == "other")$ms_played, na.rm = TRUE), 2), "milliseconds")
-          }
-        }
-        else if (input$selectcategorical == 4) {
-          if(input$start_select == 1) {
-            paste("The mean for songs starting because of the app loading is:", round(mean(filter(spotify_clean, reason_start == "appload")$ms_played, na.rm = TRUE), 2), "milliseconds")
-          }
-          else if(input$start_select == 2) {
-            paste("The mean for songs starting because of the back button is:", round(mean(filter(spotify_clean, reason_start == "backbtn")$ms_played, na.rm = TRUE), 2), "milliseconds")
-          }
-          else if(input$start_select == 3) {
-            paste("The mean for songs starting because of clicking the song is:", round(mean(filter(spotify_clean, reason_start == "clickrow")$ms_played, na.rm = TRUE), 2), "milliseconds")
-          }
-          else if(input$start_select == 4) {
-            paste("The mean for songs starting because of the forward button is:", round(mean(filter(spotify_clean, reason_start == "fwdbtn")$ms_played, na.rm = TRUE), 2), "milliseconds")
-          }
-          else if(input$start_select == 5) {
-            paste("The mean for songs starting because of clicking the play button is:", round(mean(filter(spotify_clean, reason_start == "playbtn")$ms_played, na.rm = TRUE), 2), "milliseconds")
-          }
-          else if(input$start_select == 6) {
-            paste("The mean for songs starting because of starting from another device is:", round(mean(filter(spotify_clean, reason_start == "remote")$ms_played, na.rm = TRUE), 2), "milliseconds")
-          }
-          else if(input$start_select == 7) {
-            paste("The mean for songs starting because of switching from video to audio is:", round(mean(filter(spotify_clean, reason_start == "switched-to-audio")$ms_played, na.rm = TRUE), 2), "milliseconds")
-          }
-          else if(input$start_select == 8) {
-            paste("The mean for songs starting because of previous track finishing is:", round(mean(filter(spotify_clean, reason_start == "trackdone")$ms_played, na.rm = TRUE), 2), "milliseconds")
-          }
-          else if(input$start_select == 9) {
-            paste("The mean for songs starting because of previous track had an error is:", round(mean(filter(spotify_clean, reason_start == "trackerror")$ms_played, na.rm = TRUE), 2), "milliseconds")
-          }
-          else if(input$start_select == 10) {
-            paste("The mean for songs starting because of an unknown reason is:", round(mean(filter(spotify_clean, reason_start == "unknown")$ms_played, na.rm = TRUE), 2), "milliseconds")
-          }
-        }
-        else if (input$selectcategorical == 5) {
-          paste("The mean is:", round(mean(spotify_clean$ms_played), 2), "milliseconds")
-        }
+  output$mean = renderText({
+    req(input$checkmean, input$selectnumeric, input$selectcategorical)
+    
+    selected_data = spotify_clean
+    description = "The mean is:"
+    
+    if (input$selectcategorical == "2") {
+      req(input$genre_select)
+      
+      genres = c("country", "electronic", "hip-hop", "indie/alt",
+                 "k-pop", "latin", "oldies/jazz", "pop", "r&b",
+                 "rock", "other")
+      
+      genre_labels = c("country", "electronic", "hip-hop", "indie/alternative",
+                       "k-pop", "latin", "jazz", "pop", "R&B",
+                       "rock", "other")
+      
+      choice = as.integer(input$genre_select)
+      selected_genre = genres[choice]
+      selected_data = filter(spotify_clean, genre == selected_genre)
+      description = paste("The mean for", genre_labels[choice], "songs is:")
+      
+    } else if (input$selectcategorical == "3") {
+      req(input$platform_select)
+      
+      platforms = c("android", "desktop", "ios", "tv", "web", "other")
+      platform_labels = c("android", "desktop", "iOS", "television", "website", "other")
+      
+      choice = as.integer(input$platform_select)
+      selected_platform = platforms[choice]
+      selected_data = filter(spotify_clean, platform == selected_platform)
+      description = paste("The mean for songs listened on", platform_labels[choice], "is:")
+      
+    } else if (input$selectcategorical == "4") {
+      req(input$start_select)
+      
+      start_reasons = c("appload", "backbtn", "clickrow", "fwdbtn",
+                        "playbtn", "remote", "switched-to-audio",
+                        "trackdone", "trackerror", "unknown")
+      
+      start_labels = c("the app loading",
+                       "the back button",
+                       "clicking the song",
+                       "the forward button",
+                       "clicking the play button",
+                       "starting from another device",
+                       "switching from video to audio",
+                       "previous track finishing",
+                       "previous track had an error",
+                       "an unknown reason")
+      
+      choice = as.integer(input$start_select)
+      selected_reason = start_reasons[choice]
+      selected_data = filter(spotify_clean, reason_start == selected_reason)
+      description = paste("The mean for songs starting because of", start_labels[choice], "is:")
+      
+    } else if (input$selectcategorical == "5") {
+      req(input$end_select)
+      
+      end_reasons = c("backbtn", "endplay", "fwdbtn", "logout", "remote",
+                      "switched-to-video", "trackdone", "trackerror",
+                      "unexpected-exit", "unexpected-exit-while-paused",
+                      "unknown")
+      
+      end_labels = c("the back button",
+                     "playback stopping",
+                     "the forward button",
+                     "logging out",
+                     "ending from another device",
+                     "switching from audio to video",
+                     "the track finishing",
+                     "a track error",
+                     "an unexpected exit",
+                     "an unexpected exit while paused",
+                     "an unknown reason")
+      
+      choice = as.integer(input$end_select)
+      selected_reason = end_reasons[choice]
+      selected_data = filter(spotify_clean, reason_end == selected_reason)
+      description = paste("The mean for songs ending because of", end_labels[choice], "is:")
+    }
+    
+    if (input$selectnumeric == "1") {
+      ms = selected_data$ms_played
+      
+      if (all(is.na(ms))) {
+        "No play times available for this selection."
+      } else {
+        mean_ms = round(mean(ms, na.rm = TRUE), 2)
+        paste(description, mean_ms, "milliseconds")
+      }
+      
+    } else if (input$selectnumeric == "2") {
+      hours = hour(selected_data$time)
+      
+      if (all(is.na(hours))) {
+        "No hours available for this selection."
+      } else {
+        mean_hour = round(mean(hours, na.rm = TRUE), 2)
+        paste(description, mean_hour, "on a 24-hour clock.")
+      }
+      
+    } else if (input$selectnumeric == "3") {
+      date_values = selected_data[["date"]]
+      
+      if (is.null(date_values)) {
+        date_values = selected_data[["time"]]
+      }
+      
+      date_text = substr(as.character(date_values), 1, 10)
+      dates = as.Date(date_text, format = "%Y-%m-%d")
+      
+      if (all(is.na(dates))) {
+        "No readable dates available for this selection."
+      } else {
+        mean_day = round(mean(as.numeric(dates), na.rm = TRUE))
+        mean_date = as.Date(mean_day, origin = "1970-01-01")
+        paste(description, format(mean_date, "%B %d, %Y"))
       }
     }
   })
   
-  output$sd = renderText ({
-    if(input$checksd == TRUE) {
-      if (input$selectnumeric == 1) {
-        if (input$selectcategorical == 1) {
-          paste("The standard deviation is:", round(sd(spotify_clean$ms_played), 2), "milliseconds")
-        }
+  
+  output$sd = renderText({
+    req(input$checksd, input$selectnumeric, input$selectcategorical)
+    
+    selected_data = spotify_clean
+    description = "The standard deviation is:"
+    
+    if (input$selectcategorical == "2") {
+      req(input$genre_select)
+      
+      genres = c("country", "electronic", "hip-hop", "indie/alt",
+                 "k-pop", "latin", "oldies/jazz", "pop", "r&b",
+                 "rock", "other")
+      
+      genre_labels = c("country", "electronic", "hip-hop", "indie/alternative",
+                       "k-pop", "latin", "jazz", "pop", "R&B",
+                       "rock", "other")
+      
+      choice = as.integer(input$genre_select)
+      selected_genre = genres[choice]
+      selected_data = filter(spotify_clean, genre == selected_genre)
+      description = paste("The standard deviation for", genre_labels[choice], "songs is:")
+      
+    } else if (input$selectcategorical == "3") {
+      req(input$platform_select)
+      
+      platforms = c("android", "desktop", "ios", "tv", "web", "other")
+      platform_labels = c("android", "desktop", "iOS", "television", "website", "other")
+      
+      choice = as.integer(input$platform_select)
+      selected_platform = platforms[choice]
+      selected_data = filter(spotify_clean, platform == selected_platform)
+      description = paste("The standard deviation for songs listened on",
+                          platform_labels[choice], "is:")
+      
+    } else if (input$selectcategorical == "4") {
+      req(input$start_select)
+      
+      start_reasons = c("appload", "backbtn", "clickrow", "fwdbtn",
+                        "playbtn", "remote", "switched-to-audio",
+                        "trackdone", "trackerror", "unknown")
+      
+      start_labels = c("the app loading",
+                       "the back button",
+                       "clicking the song",
+                       "the forward button",
+                       "clicking the play button",
+                       "starting from another device",
+                       "switching from video to audio",
+                       "previous track finishing",
+                       "previous track had an error",
+                       "an unknown reason")
+      
+      choice = as.integer(input$start_select)
+      selected_reason = start_reasons[choice]
+      selected_data = filter(spotify_clean, reason_start == selected_reason)
+      description = paste("The standard deviation for songs starting because of",
+                          start_labels[choice], "is:")
+      
+    } else if (input$selectcategorical == "5") {
+      req(input$end_select)
+      
+      end_reasons = c("backbtn", "endplay", "fwdbtn", "logout", "remote",
+                      "switched-to-video", "trackdone", "trackerror",
+                      "unexpected-exit", "unexpected-exit-while-paused",
+                      "unknown")
+      
+      end_labels = c("the back button",
+                     "playback stopping",
+                     "the forward button",
+                     "logging out",
+                     "ending from another device",
+                     "switching from audio to video",
+                     "the track finishing",
+                     "a track error",
+                     "an unexpected exit",
+                     "an unexpected exit while paused",
+                     "an unknown reason")
+      
+      choice = as.integer(input$end_select)
+      selected_reason = end_reasons[choice]
+      selected_data = filter(spotify_clean, reason_end == selected_reason)
+      description = paste("The standard deviation for songs ending because of",
+                          end_labels[choice], "is:")
+    }
+    
+    if (input$selectnumeric == "1") {
+      values = selected_data$ms_played
+      units = "milliseconds"
+      
+    } else if (input$selectnumeric == "2") {
+      values = hour(selected_data$time)
+      units = "hours"
+      
+    } else if (input$selectnumeric == "3") {
+      date_values = selected_data[["date"]]
+      
+      if (is.null(date_values)) {
+        date_values = selected_data[["time"]]
       }
+      
+      date_text = substr(as.character(date_values), 1, 10)
+      dates = as.Date(date_text, format = "%Y-%m-%d")
+      values = as.numeric(dates)
+      units = "days"
+    }
+    
+    if (sum(!is.na(values)) < 2) {
+      "At least two valid values are needed to calculate the standard deviation."
+    } else {
+      standard_deviation = round(sd(values, na.rm = TRUE), 2)
+      paste(description, standard_deviation, units)
     }
   })
   
