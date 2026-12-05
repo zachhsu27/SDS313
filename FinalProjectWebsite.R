@@ -44,13 +44,29 @@ ui = fluidPage (
                   selected = 1
       ),
       
-      ("Optionally, select a categorical variable from above"),
+      ("Optionally, select a categorical variable from above. If you select a categorical variable you won't be able to choose a color for the graph"),
       hr(),
       
       conditionalPanel(condition = "input.selectcategorical == 1", 
                        selectInput("selectcolor", label = h3("Select a color:"),
                                    choices = list("Salmon" = "salmon", "Orchid" = "orchid", "Turquoise" = "turquoise", "Sandy" = "sandybrown", "Sage" = "darkseagreen"),
                                    selected = "Salmon")),
+      conditionalPanel(condition = "input.selectcategorical == 2",
+                       selectInput("genre_graph", label = h3("Select a variable to graph:"),
+                                   choices = list("All genres" = 1, "Country" = 2, "Electronic" = 3, "Hip-Hop" = 4, "Indie/alternative" = 5, "K-pop" = 6, "Latin" = 7, "Oldies/jazz" = 8, "Pop" = 9, "R&B" = 10, "Rock" = 11, "Other" = 12),
+                                   selected = 1)),
+      conditionalPanel(condition = "input.selectcategorical == 3",
+                       selectInput("platform_graph", label = h3("Select a variable to graph:"),
+                                   choices = list("All platforms" = 1, "Android" = 2, "Desktop" = 3, "iOS" = 4, "Television" = 5, "Website" = 6, "Other" = 7),
+                                   selected = 1)),
+      conditionalPanel(condition = "input.selectcategorical == 4",
+                       selectInput("start_graph", label = h3("Select a variable to graph:"),
+                                   choices = list("All start reasons" = 1, "App starting" = 2, "Back button" = 3, "Click song" = 4, "Forward button" = 5, "Play button" = 6, "Remote" = 7, "Switched video to audio" = 8, "Track done" = 9, "Track error" = 10, "Unknown" = 11),
+                                   selected = 1)),
+      conditionalPanel(condition = "input.selectcategorical == 5",
+                       selectInput("end_graph", label = h3("Select a variable to graph:"),
+                                   choices = list("All end reasons" = 1, "Back button" = 2, "End of song" = 3, "Forward button" = 4, "Logout" = 5, "Remote" = 6, "Switched to video" = 7, "Track done" = 8, "Track error" = 9, "Unexpected exit" = 10, "Unexpected exit while paused" = 11, "Unknown" = 12),
+                                   selected = 1)),
       
       hr(),
       
@@ -93,68 +109,138 @@ ui = fluidPage (
       fluidRow(textOutput("sd"))
     )
   )
-  
 )
-
-
-
 
 
 server = function(input, output) {
   options(scipen = 999)
 
   output$distPlot = renderPlot({
+    graph_data = spotify_clean
+  
+    if (input$selectcategorical == 2) {
+      if (input$genre_graph != 1) {
+        genres = c("country", "electronic", "hip-hop", "indie/alt",
+                   "k-pop", "latin", "oldies/jazz", "pop", "r&b", "rock", "other")
+        selected_genre = genres[as.integer(input$genre_graph) - 1]
+        graph_data = filter(spotify_clean, genre == selected_genre)
+      }
+    }
+    
+    if (input$selectcategorical == 3) {
+      if (input$platform_graph != 1) {
+        platforms = c("android", "desktop", "ios", "tv", "web", "other")
+        selected_platform = platforms[as.integer(input$platform_graph) - 1]
+        graph_data = filter(spotify_clean, platform == selected_platform)
+      }
+    }
+    
+    if (input$selectcategorical == 4) {
+      if (input$start_graph != 1) {
+        start_reasons = c("appload", "backbtn", "clickrow", "fwdbtn", "playbtn",
+                          "remote", "switched-to-audio", "trackdone", "trackerror", "unknown")
+        selected_start = start_reasons[as.integer(input$start_graph) - 1]
+        graph_data = filter(spotify_clean, reason_start == selected_start)
+      }
+    }
+    
+    if (input$selectcategorical == 5) {
+      if (input$end_graph != 1) {
+        end_reasons = c("backbtn", "endplay", "fwdbtn", "logout", "remote",
+                        "switched-to-video", "trackdone", "trackerror",
+                        "unexpected-exit", "unexpected-exit-while-paused", "unknown")
+        selected_end = end_reasons[as.integer(input$end_graph) - 1]
+        graph_data = filter(spotify_clean, reason_end == selected_end)
+      }
+    }
+
     if (input$selectnumeric == 1) {
       if (input$selectcategorical == 1) {
-        print(ggplot(spotify_clean) + geom_histogram(aes(x = ms_played), bins = input$slider, fill = input$selectcolor) + labs(x = "Milliseconds Played", y = "Frequency", title = "How long each song was played in milliseconds"))
+        print(ggplot(graph_data) +
+                geom_histogram(aes(x = ms_played), bins = input$slider, fill = input$selectcolor) +
+                labs(x = "Milliseconds Played", y = "Frequency", title = "How long each song was played in milliseconds"))
       }
       if (input$selectcategorical == 2) {
-        print(ggplot(spotify_clean) + geom_histogram(aes(x = ms_played, fill = genre), alpha = 0.5, bins = input$slider) + labs(x = "Milliseconds Played", y = "Frequency", title = "Milliseconds played sorted by genre"))
+        print(ggplot(graph_data) +
+                geom_histogram(aes(x = ms_played, fill = genre), alpha = 0.5, bins = input$slider) +
+                labs(x = "Milliseconds Played", y = "Frequency", title = "Milliseconds played sorted by genre"))
       }
       if (input$selectcategorical == 3) {
-        print(ggplot(spotify_clean) + geom_histogram(aes(x = ms_played, fill = platform), alpha = 0.5, bins = input$slider) + labs(x = "Milliseconds Played", y = "Frequency", title = "Milliseconds played sorted by platform"))
+        print(ggplot(graph_data) +
+                geom_histogram(aes(x = ms_played, fill = platform), alpha = 0.5, bins = input$slider) +
+                labs(x = "Milliseconds Played", y = "Frequency", title = "Milliseconds played sorted by platform"))
       }
       if (input$selectcategorical == 4) {
-        print(ggplot(spotify_clean) + geom_histogram(aes(x = ms_played, fill = reason_start), alpha = 0.5, bins = input$slider) + labs(x = "Milliseconds Played", y = "Frequency", title = "Milliseconds played sorted by reason for song starting"))
+        print(ggplot(graph_data) +
+                geom_histogram(aes(x = ms_played, fill = reason_start), alpha = 0.5, bins = input$slider) +
+                labs(x = "Milliseconds Played", y = "Frequency", title = "Milliseconds played sorted by reason for song starting"))
       }
       if (input$selectcategorical == 5) {
-        print(ggplot(spotify_clean) + geom_histogram(aes(x = ms_played, fill = reason_end), alpha = 0.5, bins = input$slider) + labs(x = "Milliseconds Played", y = "Frequency", title = "Milliseconds played sorted by reason for song ending"))
+        print(ggplot(graph_data) +
+                geom_histogram(aes(x = ms_played, fill = reason_end), alpha = 0.5, bins = input$slider) +
+                labs(x = "Milliseconds Played", y = "Frequency", title = "Milliseconds played sorted by reason for song ending"))
       }
     }
-    
+
     if (input$selectnumeric == 2) {
       if (input$selectcategorical == 1) {
-        print(ggplot(spotify_clean) + geom_histogram(aes(x = hour(time)), bins = input$slider, fill = input$selectcolor) + labs(x = "Hour Played", y = "Frequency", title = "What hour each song was played"))
+        print(ggplot(graph_data) +
+                geom_histogram(aes(x = hour(time)), bins = input$slider, fill = input$selectcolor) +
+                labs(x = "Hour Played", y = "Frequency", title = "What hour each song was played"))
       }
       if (input$selectcategorical == 2) {
-        print(ggplot(spotify_clean) + geom_histogram(aes(x = hour(time), fill = genre), alpha = 0.5, bins = input$slider) + labs(x = "Hour Played", y = "Frequency", title = "Hour song was played sorted by genre"))
+        print(ggplot(graph_data) +
+                geom_histogram(aes(x = hour(time), fill = genre), alpha = 0.5, bins = input$slider) +
+                labs(x = "Hour Played", y = "Frequency", title = "Hour played sorted by genre"))
       }
       if (input$selectcategorical == 3) {
-        print(ggplot(spotify_clean) + geom_histogram(aes(x = hour(time), fill = platform), alpha = 0.5, bins = input$slider) + labs(x = "Hour Played", y = "Frequency", title = "Hour song was played sorted by platform"))
+        print(ggplot(graph_data) +
+                geom_histogram(aes(x = hour(time), fill = platform), alpha = 0.5, bins = input$slider) +
+                labs(x = "Hour Played", y = "Frequency", title = "Hour played sorted by platform"))
       }
       if (input$selectcategorical == 4) {
-        print(ggplot(spotify_clean) + geom_histogram(aes(x = hour(time), fill = reason_start), alpha = 0.5, bins = input$slider) + labs(x = "Hour Played", y = "Frequency", title = "Hour song was played sorted by reason for song starting"))
+        print(ggplot(graph_data) +
+                geom_histogram(aes(x = hour(time), fill = reason_start), alpha = 0.5, bins = input$slider) +
+                labs(x = "Hour Played", y = "Frequency", title = "Hour played sorted by reason for song starting"))
       }
       if (input$selectcategorical == 5) {
-        print(ggplot(spotify_clean) + geom_histogram(aes(x = hour(time), fill = reason_end), alpha = 0.5, bins = input$slider) + labs(x = "Hour Played", y = "Frequency", title = "Hour song was played sorted by reason for song ending"))
+        print(ggplot(graph_data) +
+                geom_histogram(aes(x = hour(time), fill = reason_end), alpha = 0.5, bins = input$slider) +
+                labs(x = "Hour Played", y = "Frequency", title = "Hour played sorted by reason for song ending"))
       }
     }
-    
+
     if (input$selectnumeric == 3) {
+      date_values = graph_data[["date"]]
+      if (is.null(date_values)) {
+        date_values = graph_data$time
+      }
+      graph_data$play_date = as.Date(as.character(date_values), format = "%Y-%m-%d")
+      
       if (input$selectcategorical == 1) {
-        print(ggplot(spotify_clean) + geom_histogram(aes(x = date), bins = input$slider, fill = input$selectcolor) + labs(x = "Date Played", y = "Frequency", title = "What date each song was played"))
+        print(ggplot(graph_data) +
+                geom_histogram(aes(x = play_date), bins = input$slider, fill = input$selectcolor) +
+                labs(x = "Date Played", y = "Frequency", title = "What date each song was played"))
       }
       if (input$selectcategorical == 2) {
-        print(ggplot(spotify_clean) + geom_histogram(aes(x = date, fill = genre), alpha = 0.5, bins = input$slider) + labs(x = "Date Played", y = "Frequency", title = "Date song was played sorted by genre"))
+        print(ggplot(graph_data) +
+                geom_histogram(aes(x = play_date, fill = genre), alpha = 0.5, bins = input$slider) +
+                labs(x = "Date Played", y = "Frequency", title = "Date played sorted by genre"))
       }
       if (input$selectcategorical == 3) {
-        print(ggplot(spotify_clean) + geom_histogram(aes(x = date, fill = platform), alpha = 0.5, bins = input$slider) + labs(x = "Date Played", y = "Frequency", title = "Date song was played sorted by platform"))
+        print(ggplot(graph_data) +
+                geom_histogram(aes(x = play_date, fill = platform), alpha = 0.5, bins = input$slider) +
+                labs(x = "Date Played", y = "Frequency", title = "Date played sorted by platform"))
       }
       if (input$selectcategorical == 4) {
-        print(ggplot(spotify_clean) + geom_histogram(aes(x = date, fill = reason_start), alpha = 0.5, bins = input$slider) + labs(x = "Date Played", y = "Frequency", title = "Date song was played sorted by reason for song starting"))
+        print(ggplot(graph_data) +
+                geom_histogram(aes(x = play_date, fill = reason_start), alpha = 0.5, bins = input$slider) +
+                labs(x = "Date Played", y = "Frequency", title = "Date played sorted by reason for song starting"))
       }
       if (input$selectcategorical == 5) {
-        print(ggplot(spotify_clean) + geom_histogram(aes(x = date, fill = reason_end), alpha = 0.5, bins = input$slider) + labs(x = "Date Played", y = "Frequency", title = "Date song was played sorted by reason for song ending"))
+        print(ggplot(graph_data) +
+                geom_histogram(aes(x = play_date, fill = reason_end), alpha = 0.5, bins = input$slider) +
+                labs(x = "Date Played", y = "Frequency", title = "Date played sorted by reason for song ending"))
       }
     }
   })
@@ -181,7 +267,8 @@ server = function(input, output) {
       selected_data = filter(spotify_clean, genre == selected_genre)
       description = paste("The mean for", genre_labels[choice], "songs is:")
       
-    } else if (input$selectcategorical == "3") {
+    } 
+    else if (input$selectcategorical == "3") {
       req(input$platform_select)
       
       platforms = c("android", "desktop", "ios", "tv", "web", "other")
@@ -192,7 +279,8 @@ server = function(input, output) {
       selected_data = filter(spotify_clean, platform == selected_platform)
       description = paste("The mean for songs listened on", platform_labels[choice], "is:")
       
-    } else if (input$selectcategorical == "4") {
+    } 
+    else if (input$selectcategorical == "4") {
       req(input$start_select)
       
       start_reasons = c("appload", "backbtn", "clickrow", "fwdbtn",
@@ -215,7 +303,8 @@ server = function(input, output) {
       selected_data = filter(spotify_clean, reason_start == selected_reason)
       description = paste("The mean for songs starting because of", start_labels[choice], "is:")
       
-    } else if (input$selectcategorical == "5") {
+    } 
+    else if (input$selectcategorical == "5") {
       req(input$end_select)
       
       end_reasons = c("backbtn", "endplay", "fwdbtn", "logout", "remote",
@@ -239,48 +328,22 @@ server = function(input, output) {
       selected_reason = end_reasons[choice]
       selected_data = filter(spotify_clean, reason_end == selected_reason)
       description = paste("The mean for songs ending because of", end_labels[choice], "is:")
-    }
-    
-    if (input$selectnumeric == "1") {
-      ms = selected_data$ms_played
-      
-      if (all(is.na(ms))) {
-        "No play times available for this selection."
-      } else {
-        mean_ms = round(mean(ms, na.rm = TRUE), 2)
-        paste(description, mean_ms, "milliseconds")
       }
+    if (input$selectnumeric == 1) {
+      mean_ms = round(mean(selected_data$ms_played, na.rm = TRUE), 2)
+      paste(description, mean_ms, "milliseconds")
       
-    } else if (input$selectnumeric == "2") {
-      hours = hour(selected_data$time)
+    } 
+    else if (input$selectnumeric == 2) {
+      mean_hour = round(mean(hour(selected_data$time), na.rm = TRUE), 2)
+      paste(description, mean_hour, "on a 24-hour clock")
       
-      if (all(is.na(hours))) {
-        "No hours available for this selection."
-      } else {
-        mean_hour = round(mean(hours, na.rm = TRUE), 2)
-        paste(description, mean_hour, "on a 24-hour clock.")
-      }
-      
-    } else if (input$selectnumeric == "3") {
-      date_values = selected_data[["date"]]
-      
-      if (is.null(date_values)) {
-        date_values = selected_data[["time"]]
-      }
-      
-      date_text = substr(as.character(date_values), 1, 10)
-      dates = as.Date(date_text, format = "%Y-%m-%d")
-      
-      if (all(is.na(dates))) {
-        "No readable dates available for this selection."
-      } else {
-        mean_day = round(mean(as.numeric(dates), na.rm = TRUE))
-        mean_date = as.Date(mean_day, origin = "1970-01-01")
-        paste(description, format(mean_date, "%B %d, %Y"))
-      }
+    } 
+    else if (input$selectnumeric == 3) {
+      mean_date = mean(selected_data$date, na.rm = TRUE)
+      paste(description, format(mean_date, "%B %d, %Y"))
     }
   })
-  
   
   output$sd = renderText({
     req(input$checksd, input$selectnumeric, input$selectcategorical)
@@ -304,7 +367,8 @@ server = function(input, output) {
       selected_data = filter(spotify_clean, genre == selected_genre)
       description = paste("The standard deviation for", genre_labels[choice], "songs is:")
       
-    } else if (input$selectcategorical == "3") {
+    } 
+    else if (input$selectcategorical == "3") {
       req(input$platform_select)
       
       platforms = c("android", "desktop", "ios", "tv", "web", "other")
@@ -316,7 +380,8 @@ server = function(input, output) {
       description = paste("The standard deviation for songs listened on",
                           platform_labels[choice], "is:")
       
-    } else if (input$selectcategorical == "4") {
+    } 
+    else if (input$selectcategorical == "4") {
       req(input$start_select)
       
       start_reasons = c("appload", "backbtn", "clickrow", "fwdbtn",
@@ -340,7 +405,8 @@ server = function(input, output) {
       description = paste("The standard deviation for songs starting because of",
                           start_labels[choice], "is:")
       
-    } else if (input$selectcategorical == "5") {
+    } 
+    else if (input$selectcategorical == "5") {
       req(input$end_select)
       
       end_reasons = c("backbtn", "endplay", "fwdbtn", "logout", "remote",
@@ -371,11 +437,13 @@ server = function(input, output) {
       values = selected_data$ms_played
       units = "milliseconds"
       
-    } else if (input$selectnumeric == "2") {
+    } 
+    else if (input$selectnumeric == "2") {
       values = hour(selected_data$time)
       units = "hours"
       
-    } else if (input$selectnumeric == "3") {
+    } 
+    else if (input$selectnumeric == "3") {
       date_values = selected_data[["date"]]
       
       if (is.null(date_values)) {
@@ -387,17 +455,9 @@ server = function(input, output) {
       values = as.numeric(dates)
       units = "days"
     }
-    
-    if (sum(!is.na(values)) < 2) {
-      "At least two valid values are needed to calculate the standard deviation."
-    } else {
-      standard_deviation = round(sd(values, na.rm = TRUE), 2)
-      paste(description, standard_deviation, units)
-    }
+    sd = round(sd(values, na.rm = TRUE), 2)
+    paste(description, sd, units)
   })
-  
-  
 }
-
 
 shinyApp(ui = ui, server = server)
